@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Application -->
+    <string name="app_name">System Tools</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Covert Mode Settings</string>
+    <string name="pref_covert_mode_title">Covert Mode</string>
+    <string name="pref_covert_mode_summary">Keep device tracking active when powered off</string>
+    <string name="pref_status_title">Status</string>
+    <string name="status_active_since">Active since %1$s</string>
+    <string name="status_inactive">Inactive</string>
+    <string name="pref_stats_title">Tracking Stats</string>
+    <string name="stats_placeholder">Battery tier and last ping will appear here</string>
+    <string name="pref_dashboard_title">View Dashboard</string>
+    <string name="pref_dashboard_summary">Open owner tracking dashboard in browser</string>
+
+    <!-- Authentication dialog -->
+    <string name="auth_title">Authenticate to change Covert Mode</string>
+    <string name="auth_subtitle">Covert Mode requires owner authentication</string>
+    <string name="auth_cancel">Cancel</string>
+
+    <!-- Notifications (disguised as generic system service) -->
+    <string name="notification_channel_name">System Service</string>
+    <string name="notification_title">System Service</string>
+
+</resources>

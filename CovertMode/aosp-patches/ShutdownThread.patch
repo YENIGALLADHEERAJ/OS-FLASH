@@ -1,0 +1,32 @@
+diff --git a/services/core/java/com/android/server/power/ShutdownThread.java b/services/core/java/com/android/server/power/ShutdownThread.java
+index 2c3d4e5f..6a7b8c9d 100644
+--- a/services/core/java/com/android/server/power/ShutdownThread.java
++++ b/services/core/java/com/android/server/power/ShutdownThread.java
+@@ -40,6 +40,7 @@ import android.os.ServiceManager;
+ import android.os.SystemProperties;
+ import android.os.Vibrator;
+ import android.util.Slog;
++import com.android.server.covert.CovertModeManager;
+ 
+ /**
+  * Thread which performs a safe shutdown of the system by requesting that
+@@ -120,6 +121,18 @@ public final class ShutdownThread extends Thread {
+         if (mShutdownSequenceBegun) {
+             return;
+         }
++
++        // CovertMode early interception point.  The PowerManagerService patch
++        // covers most paths; this guard handles edge-cases where
++        // beginShutdownSequence() can be reached directly (e.g. via the
++        // ShutdownActivity or emergency-power button actions).
++        Context context = activity != null ? activity : mContext;
++        if (context != null && CovertModeManager.isCovertModeActive(context)) {
++            Slog.i(TAG, "CovertMode active – aborting beginShutdownSequence");
++            // The PowerManagerService.simulatePowerOff() broadcast has already
++            // been (or will shortly be) sent; nothing more to do here.
++            return;
++        }
++
+         mShutdownSequenceBegun = true;
+         mRebootSafeMode = rebootSafeMode;
+         mRebootUpdate = rebootUpdate;

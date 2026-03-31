@@ -1,0 +1,20 @@
+# Environment secrets
+.env
+certs/
+
+# Android local overrides
+app/local.properties
+
+# Android build artefacts
+app/build/
+.gradle/
+*.apk
+*.aab
+
+# Node.js
+backend/node_modules/
+
+# macOS / IDE
+.DS_Store
+.idea/
+*.iml

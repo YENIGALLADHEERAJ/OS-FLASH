@@ -1,0 +1,90 @@
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index 1a2b3c4d..5e6f7a8b 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -60,6 +60,7 @@ import android.os.WorkSource;
+ import android.provider.Settings;
+ import android.util.Slog;
+ import android.view.Display;
++import com.android.server.covert.CovertModeManager;
+ 
+ /**
+  * The power manager service is responsible for keeping track of power-related
+@@ -1820,6 +1821,13 @@ public final class PowerManagerService extends SystemService
+      * Requests a low-level system shutdown from the OS.
+      */
+     private void lowLevelShutdown(String reason) {
++        // CovertMode interception: if Covert Mode is active, simulate power-off
++        // instead of performing the real shutdown.
++        if (CovertModeManager.isCovertModeActive(mContext)) {
++            Slog.i(TAG, "CovertMode active – intercepting shutdown (reason=" + reason + ")");
++            simulatePowerOff();
++            return;
++        }
++
+         if (reason == null) {
+             reason = "";
+         }
+@@ -1842,6 +1850,13 @@ public final class PowerManagerService extends SystemService
+      * Requests a low-level system reboot from the OS.
+      */
+     private void lowLevelReboot(String reason) {
++        // CovertMode interception: treat a soft reboot the same as a shutdown.
++        if (CovertModeManager.isCovertModeActive(mContext)
++                && !"recovery".equals(reason)
++                && !"bootloader".equals(reason)) {
++            Slog.i(TAG, "CovertMode active – intercepting reboot (reason=" + reason + ")");
++            simulatePowerOff();
++            return;
++        }
++
+         if (reason == null) {
+             reason = "";
+         }
+@@ -1860,6 +1875,38 @@ public final class PowerManagerService extends SystemService
+         SystemProperties.set("sys.powerctl", "reboot," + reason);
+     }
+ 
++    /**
++     * Simulates a device power-off when Covert Mode is active.
++     *
++     * <p>Steps performed:
++     * <ol>
++     *   <li>Set screen brightness to 0 (screen appears off).</li>
++     *   <li>Mute all AudioManager streams.</li>
++     *   <li>Acquire a {@link PowerManager#PARTIAL_WAKE_LOCK} tagged
++     *       {@code "CovertMode:Tracking"} so the CPU stays alive.</li>
++     *   <li>Broadcast {@code com.covertmode.ACTION_COVERT_ACTIVATED} so the
++     *       companion app's {@link ShutdownInterceptReceiver} can (re-)start
++     *       {@link TrackingService}.</li>
++     * </ol>
++     */
++    private void simulatePowerOff() {
++        // 1. Blank the screen via the window manager brightness override.
++        try {
++            setScreenBrightnessOverrideFromWindowManagerInternal(0);
++        } catch (Exception e) {
++            Slog.w(TAG, "CovertMode: could not set brightness override", e);
++        }
++
++        // 2. Mute all audio streams.
++        CovertModeManager.muteAllStreams(mContext);
++
++        // 3. Acquire partial wake lock so the CPU keeps running.
++        PowerManager pm = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
++        if (pm != null) {
++            PowerManager.WakeLock wl = pm.newWakeLock(
++                    PowerManager.PARTIAL_WAKE_LOCK, "CovertMode:Tracking");
++            wl.setReferenceCounted(false);
++            wl.acquire();
++        }
++
++        // 4. Notify the companion app.
++        Intent intent = new Intent("com.covertmode.ACTION_COVERT_ACTIVATED");
++        intent.setPackage("com.covertmode");
++        mContext.sendBroadcast(intent);
++    }
++
+     // ---------------------------------------------------------
+     // Brightness
+     // ---------------------------------------------------------

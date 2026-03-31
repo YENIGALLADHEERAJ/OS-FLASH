@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        app:key="covert_mode_enabled"
+        app:title="@string/pref_covert_mode_title"
+        app:summary="@string/pref_covert_mode_summary" />
+
+    <Preference
+        app:key="pref_status"
+        app:title="@string/pref_status_title"
+        app:selectable="false" />
+
+    <Preference
+        app:key="pref_stats"
+        app:title="@string/pref_stats_title"
+        app:selectable="false" />
+
+    <Preference
+        app:key="pref_dashboard"
+        app:title="@string/pref_dashboard_title"
+        app:summary="@string/pref_dashboard_summary" />
+
+</PreferenceScreen>
