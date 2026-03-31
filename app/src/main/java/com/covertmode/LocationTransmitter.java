@@ -51,16 +51,42 @@ public class LocationTransmitter {
      * a background thread or executor.
      */
     public void send(Location location) {
-        String payload = buildPayload(location);
+        sendLocation(location, null);
+    }
+
+    /**
+     * Sends a location update synchronously with an optional trigger label
+     * (e.g. "factory_reset", "service_destroyed").  Uses a single OkHttp
+     * {@code execute()} call with no retry so it completes quickly for
+     * time-critical situations such as onDestroy or a factory-reset event.
+     *
+     * This method blocks the calling thread — always invoke from a background
+     * thread or from a context where blocking is acceptable (e.g. onDestroy).
+     *
+     * @param location the current device location
+     * @param trigger  optional label included in the JSON payload, or null
+     */
+    public void sendLocation(Location location, String trigger) {
+        String payload = buildPayload(location, trigger);
         if (payload == null) {
             Log.e(TAG, "Failed to build JSON payload");
             return;
         }
 
-        boolean success = false;
+        // For triggered (urgent) pings, attempt once without retry.
+        if (trigger != null) {
+            boolean ok = postHttp(payload);
+            Log.d(TAG, "Triggered ping (" + trigger + ") result: " + (ok ? "sent" : "failed"));
+            if (!ok) {
+                sendSmsFallback(location);
+            }
+            return;
+        }
+
+        // Standard send: up to MAX_ATTEMPTS with exponential back-off.
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             Log.d(TAG, "HTTP attempt " + attempt + "/" + MAX_ATTEMPTS);
-            success = postHttp(payload);
+            boolean success = postHttp(payload);
             if (success) {
                 Log.d(TAG, "Location sent successfully on attempt " + attempt);
                 return;
@@ -128,7 +154,7 @@ public class LocationTransmitter {
     // Payload builder
     // -------------------------------------------------------------------------
 
-    private String buildPayload(Location location) {
+    private String buildPayload(Location location, String trigger) {
         try {
             JSONObject json = new JSONObject();
             json.put("latitude",  location.getLatitude());
@@ -137,6 +163,9 @@ public class LocationTransmitter {
             json.put("altitude",  location.getAltitude());
             json.put("speed",     location.getSpeed());
             json.put("timestamp", location.getTime());
+            if (trigger != null) {
+                json.put("trigger", trigger);
+            }
             return json.toString();
         } catch (JSONException e) {
             Log.e(TAG, "JSON build error", e);
