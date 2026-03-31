@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+*/build/
+
+# Android Studio
+.idea/
+*.iml
+local.properties
+
+# Gradle wrapper jar (keep properties, ignore binary)
+gradle/wrapper/gradle-wrapper.jar
+gradlew
+gradlew.bat
+
+# Node
+node_modules/
+backend/node_modules/
+
+# Environment files
+.env
+backend/.env
+
+# macOS
+.DS_Store

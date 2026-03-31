@@ -1,0 +1,27 @@
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index a1b2c3d..f4e5678 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -60,6 +60,7 @@ import com.android.server.LocalServices;
+ import com.android.server.SystemService;
+ import com.android.server.Watchdog;
++import com.android.server.covert.CovertModeManager;
+ 
+ /**
+  * The power manager service is responsible for coordinating power management
+@@ -1085,6 +1086,14 @@ public final class PowerManagerService extends SystemService
+      */
+     private void shutdownOrRebootInternal(final @HaltMode int haltMode, final boolean confirm,
+             @Nullable final String reason, boolean wait) {
++        // CovertMode interception: if the device owner has activated CovertMode,
++        // suppress the shutdown and keep the device running covertly instead.
++        if (CovertModeManager.isCovertModeActive(mContext)) {
++            Slog.w(TAG, "Shutdown suppressed by CovertMode — intercepting");
++            CovertModeManager.interceptShutdown(mContext);
++            // Return without executing the real shutdown sequence.
++            return;
++        }
++
+         if (PowerManager.REBOOT_RECOVERY.equals(reason)
+                 || PowerManager.REBOOT_RECOVERY_UPDATE.equals(reason)) {
+             // We're going to reboot into recovery.  If the system is

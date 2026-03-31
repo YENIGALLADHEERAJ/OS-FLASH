@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS-FLASH Dashboard</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <!-- Dashboard styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===== Login screen ===== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>OS-FLASH</h1>
+      <h2>Owner Login</h2>
+      <form id="login-form" novalidate>
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" required />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+
+        <button type="submit" id="login-btn">Login</button>
+        <p id="login-error" class="error-msg" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Main dashboard (hidden until logged in) ===== -->
+  <div id="dashboard" hidden>
+
+    <header class="topbar">
+      <span class="topbar-title">OS-FLASH Tracker</span>
+      <div class="topbar-actions">
+        <span id="device-status" class="status-badge">Connecting…</span>
+        <button id="alert-btn" class="btn btn-alert">ALERT DEVICE</button>
+        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- Map -->
+      <div id="map"></div>
+
+      <!-- Side panel -->
+      <aside class="side-panel">
+        <h3>Last Fix</h3>
+        <dl id="info-list">
+          <dt>Latitude</dt>  <dd id="info-lat">—</dd>
+          <dt>Longitude</dt> <dd id="info-lon">—</dd>
+          <dt>Accuracy</dt>  <dd id="info-acc">—</dd>
+          <dt>Speed</dt>     <dd id="info-spd">—</dd>
+          <dt>Time</dt>      <dd id="info-time">—</dd>
+          <dt>Battery</dt>   <dd id="info-bat">—</dd>
+          <dt>Trigger</dt>   <dd id="info-trigger">—</dd>
+        </dl>
+
+        <h3>History</h3>
+        <button id="history-btn" class="btn btn-secondary full-width">
+          Load last 50 fixes
+        </button>
+      </aside>
+    </main>
+
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <!-- config.js MUST be loaded before app.js -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
