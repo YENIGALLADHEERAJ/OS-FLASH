@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env          # create this file locally; never commit it
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/covertmode
+      - SSL_CERT=/certs/cert.pem
+      - SSL_KEY=/certs/key.pem
+      - PORT=3000
+    volumes:
+      - ./certs:/certs:ro
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:6.0
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+    # Do NOT expose port 27017 in production – remove this section before deploying.
+    # ports:
+    #   - "27017:27017"
+
+volumes:
+  mongo_data:

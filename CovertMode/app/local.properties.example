@@ -1,0 +1,7 @@
+# Local overrides for BuildConfig fields.
+# Copy this file to local.properties and fill in real values.
+# This file must NOT be committed to version control.
+
+SERVER_URL=https://your-server.example.com
+OWNER_PHONE=+10000000000
+DASHBOARD_URL=https://your-server.example.com/dashboard

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CovertMode Dashboard</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <!-- App styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ─── Login overlay ─────────────────────────────────────────────────────── -->
+<div id="login-overlay" class="overlay">
+  <div class="login-card">
+    <h1 class="brand">CovertMode</h1>
+    <p class="brand-sub">Owner Dashboard</p>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="owner@example.com" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      <div id="login-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- ─── Main dashboard ────────────────────────────────────────────────────── -->
+<div id="dashboard" class="hidden">
+
+  <header class="topbar">
+    <span class="topbar-brand">CovertMode</span>
+    <span id="refresh-indicator" class="refresh-dot" title="Auto-refresh active"></span>
+    <button id="btn-logout" class="btn-ghost">Sign Out</button>
+  </header>
+
+  <main class="layout">
+
+    <!-- Status card -->
+    <aside class="sidebar">
+      <div class="card status-card">
+        <h2 class="card-title">Device Status</h2>
+        <div class="status-row">
+          <span class="label">Device ID</span>
+          <span id="stat-device-id" class="value mono">—</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Last Seen</span>
+          <span id="stat-last-seen" class="value">—</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Battery</span>
+          <div class="battery-wrapper">
+            <div id="battery-bar" class="battery-bar"></div>
+            <span id="stat-battery" class="value">—</span>
+          </div>
+        </div>
+        <div class="status-row">
+          <span class="label">Tier</span>
+          <span id="stat-tier" class="tier-badge">—</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Coordinates</span>
+          <span id="stat-coords" class="value mono small">—</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Total Pings</span>
+          <span id="stat-pings" class="value">—</span>
+        </div>
+      </div>
+
+      <button id="btn-alert" class="btn-alert">🔔 Trigger Alarm</button>
+      <div id="alert-msg" class="alert-msg hidden"></div>
+
+      <div class="card device-input-card">
+        <label for="device-id-input" class="label">Track Device ID</label>
+        <input id="device-id-input" type="text" placeholder="android-id" class="input-field" />
+        <button id="btn-load" class="btn-primary">Load</button>
+      </div>
+    </aside>
+
+    <!-- Map -->
+    <section class="map-section">
+      <div id="map"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<!-- App JS -->
+<script src="app.js"></script>
+</body>
+</html>
